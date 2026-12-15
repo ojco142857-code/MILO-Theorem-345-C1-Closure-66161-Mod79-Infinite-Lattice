@@ -1,0 +1,13 @@
+=== COMPILACION EN SERIE: Teorema345CierreC1Familia66161.lean ===
+EXIT_CODE_PURO=0
+'MILO.CierreFamilia_5a_17b_66161.Bloque5.c1_79_22' depends on axioms: [propext, Quot.sound]
+=== COMPILACION EN SERIE: Teorema345CierreC1Familia66161Verificado.lean ===
+EXIT_CODE_VERIFICADO=0
+'MILO.CierreFamilia_5a_17b_66161.Bloque5.c1_79_22' depends on axioms: [propext, Quot.sound]
+'MILO.Logro31.Teorema345.normalizacion_fases_66161_mod79_345' depends on axioms: [propext, Quot.sound]
+'MILO.Logro31.Teorema345.colapso_y_simetrias_celda22_345' depends on axioms: [propext, Quot.sound]
+'MILO.Logro31.Teorema345.red_infinita_celda22_345' depends on axioms: [propext, Quot.sound]
+'MILO.Logro31.Teorema345.cierre_fuerte_96_patrones_345' depends on axioms: [propext, Quot.sound]
+'MILO.Logro31.Teorema345.necesidad_hipotesis_345' depends on axioms: [propext, Quot.sound]
+'MILO.Logro31.Teorema345.teorema_maestro_345_c1_79_22' depends on axioms: [propext, Quot.sound]
+LEAN_ACTIVOS: 0

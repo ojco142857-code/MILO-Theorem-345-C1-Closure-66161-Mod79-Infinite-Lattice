@@ -1,0 +1,236 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,url}
+
+\pdfpagewidth=\paperwidth
+\pdfpageheight=\paperheight
+\setlength{\textwidth}{163mm}
+\setlength{\oddsidemargin}{-1.9mm}
+\setlength{\topmargin}{-15mm}
+\setlength{\textheight}{247mm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.8pt}
+\setlength{\emergencystretch}{4em}
+\sloppy
+
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\refname}{Referencias}
+\renewcommand{\tablename}{Tabla}
+
+\title{\textbf{Demostraci\'on Completa del Teorema \#345 de MILO (\texttt{c1\_79\_22})}\\[4pt]
+\large Cierre en $(\mathbb{Z}/79\mathbb{Z})[i]$ de la celda $(a, b) \equiv (2, 2) \pmod{(5, 4)}$ para $L = 5^a \cdot 17^b \cdot 66161$ en r\'egimen $c = 1$, rotaci\'on $h_{17}^2 = -i$, relaci\'on $h_r = -h_5^2$ y red infinita bidimensional $(5p+2, 4q+2)$}
+
+\author{Guillermo Antonio Rojas Avil\'es\\
+MILO, Honda, Tolima, Colombia\\
+\url{https://cuadradosmagicos3x3.com/}}
+
+\date{15 de diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\section{Introducci\'on y alcance del resultado}
+
+Este documento presenta la demostraci\'on detallada, paso a paso, autocontenida y verificada en aritm\'etica exacta (SymPy y Lean~4.36.0 + Mathlib) del \textbf{Teorema \#345} del \'Indice Maestro de MILO (\texttt{MILO.CierreFamilia\_5a\_17b\_66161.Bloque5.c1\_79\_22}), perteneciente al programa de investigaci\'on sobre el cuadrado m\'agico $3 \times 3$ de cuadrados estrictamente positivos ($+z^2 > 0$, $z \in \mathbb{Z}_{>0}$, ocho sumas m\'agicas iguales a $3E$, primitividad) dentro de la rama de centros triprimos $N_3$ ($\omega(E) = 3$).
+
+\medskip
+\noindent\textbf{Enunciado completo.}
+Consid\'erese la familia triprima con dos exponentes variables $L = 5^a \cdot 17^b \cdot 66161$ ($a, b \in \mathbb{N}$) en el r\'egimen $c = 1$ (\texttt{SING = (\{5\}, \{17\}, \{66161\})}), y sean $h_5 = (25, 18)$, $h_{17} = (35, 44)$ y $h_r = (15, 48)$ las fases gaussianas normalizadas de $5, 17, 66161$ en el cuerpo finito $(\mathbb{Z}/79\mathbb{Z})[i]$, con per\'iodos de signo $(A, B) = (5, 4)$. Entonces:
+\begin{enumerate}
+\item (\textbf{Teorema \#345}, \texttt{c1\_79\_22}) En la celda $(a, b) = (2, 2)$, ninguna de las $20$ subclases $(k, l) \in \mathrm{Fin}\,5 \times \mathrm{Fin}\,4$ admite soluci\'on en los $48$ patrones admisibles: $\texttt{c1Mod79Cell 2 2} = \texttt{true}$ ($0$ supervivientes en $960$ configuraciones).
+\item (\textbf{Motores estructurales}) Se demuestran sin omisiones:
+\begin{enumerate}
+\item[(i)] la normalizaci\'on exacta en $(\mathbb{Z}/79\mathbb{Z})[i]$, las normas unitarias $N(h_j) = 1$, los \'ordenes $(10, 8, 10)$, los semiper\'iodos $h_5^5 = h_{17}^4 = h_r^5 = -1$, la rotaci\'on pura $h_{17}^2 = -i$ y la relaci\'on oculta $h_r = -h_5^2 = h_5^7$;
+\item[(ii)] el colapso geom\'etrico de $\texttt{copVals}(2, 2)$ a dos pares y de $s_2$ a $\{15, 64\}$, junto con la doble simetr\'ia de reflexi\'on que reduce las $20$ subclases a $3 \times 3 = 9$ configuraciones independientes;
+\item[(iii)] la extensi\'on algebraica inductiva a toda la \textbf{red infinita bidimensional} $(a, b) = (5p + 2,\, 4q + 2)$ para todo $p, q, k, l \in \mathbb{N}$;
+\item[(iv)] el refuerzo del cierre sobre las $96$ permutaciones totales sin prohibir $S_0 \in \{d_-, d_+\}$; y
+\item[(v)] dos contraejemplos exactos de necesidad en $\mathbb{Z}/7\mathbb{Z}$ y en $\mathbb{Z}/79\mathbb{Z}$.
+\end{enumerate}
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Delimitaci\'on honesta del alcance.}
+El presente logro cierra incondicionalmente la red infinita bidimensional $(a, b) = (5p + 2,\, 4q + 2)$ ($p, q \in \mathbb{N}$) de la familia $L = 5^a \cdot 17^b \cdot 66161$ en r\'egimen $c = 1$. Quedan fuera de su alcance individual las celdas con $b \equiv 0 \pmod 4$ (donde sobreviven $7$ cu\'adruplas en $\mathbb{Z}/79\mathbb{Z}$), los reg\'imenes $c \ge 2$, el cierre global de $N_3$ y el problema $9/9$ general con $\omega(E) \ge 4$.
+
+\section*{Paso 1. Descomposici\'on gaussiana, normalizaci\'on y tabla completa de potencias en $(\mathbb{Z}/79\mathbb{Z})[i]$}
+
+Los tres factores primos de $L$ son congruentes con $1 \pmod 4$ y admiten las descomposiciones \'unicas en sumas de dos cuadrados:
+\[
+5 = 1^2 + 2^2,\qquad 17 = 1^2 + 4^2,\qquad 66161 = 25^2 + 256^2 = 625 + 65536,
+\]
+con clases m\'odulo $8$:
+\[
+5 \equiv 5 \pmod 8,\qquad 17 \equiv 1 \pmod 8,\qquad 66161 \equiv 1 \pmod 8.
+\]
+Como $s = 79$ es primo con $79 \equiv 3 \pmod 4$, el elemento $-1$ no es residuo cuadr\'atico m\'odulo $79$, por lo que $X^2 + 1$ es irreducible en $\mathbb{F}_{79}[X]$ y el anillo cociente $(\mathbb{Z}/79\mathbb{Z})[i] \cong \mathbb{F}_{79^2}$ es un cuerpo finito con multiplicaci\'on
+\[
+(x_1, y_1) \cdot (x_2, y_2) = (x_1 x_2 - y_1 y_2,\; x_1 y_2 + y_1 x_2) \pmod{79}
+\]
+y norma multiplicativa $N(x, y) = x^2 + y^2 \in \mathbb{Z}/79\mathbb{Z}$.
+
+Verificamos expl\'icitamente las cuartas potencias normalizadas $h_p = \pi_p^4 / p^2 \in (\mathbb{Z}/79\mathbb{Z})[i]$:
+\begin{enumerate}
+\item Para $p = 5$ con $\pi_5 = (1, 2)$:
+\begin{align*}
+(1, 2)^2 &= (1 - 4,\; 4) = (-3, 4) \equiv (76, 4) \pmod{79},\\
+(1, 2)^4 &= (-3, 4)^2 = (9 - 16,\; -24) = (-7, -24) \equiv (72, 55) \pmod{79}.
+\end{align*}
+Por otro lado, $5^2 \cdot (25, 18) = (625, 450) = (7 \cdot 79 + 72,\; 5 \cdot 79 + 55) \equiv (72, 55) \pmod{79}$, lo que certifica $h_5 = (25, 18)$.
+
+\item Para $p = 17$ con $\pi_{17} = (1, 4)$:
+\begin{align*}
+(1, 4)^2 &= (1 - 16,\; 8) = (-15, 8) \equiv (64, 8) \pmod{79},\\
+(1, 4)^4 &= (-15, 8)^2 = (225 - 64,\; -240) = (161, -240) \equiv (3, 76) \pmod{79}.
+\end{align*}
+Adem\'as $17^2 = 289 \equiv 52 \pmod{79}$ y $52 \cdot (35, 44) = (1820, 2288) = (23 \cdot 79 + 3,\; 28 \cdot 79 + 76) \equiv (3, 76) \pmod{79}$, certificando $h_{17} = (35, 44)$.
+
+\item Para $r = 66161$ con $\pi_r = (25, 256) \equiv (25, 19) \pmod{79}$:
+\begin{align*}
+(25, 19)^2 &= (625 - 361,\; 950) = (264, 950) \equiv (27, 2) \pmod{79},\\
+(27, 2)^2 &= (729 - 4,\; 108) = (725, 108) \equiv (14, 29) \pmod{79}.
+\end{align*}
+Como $66161 = 837 \cdot 79 + 38 \equiv 38 \pmod{79}$, se tiene $66161^2 \equiv 38^2 = 1444 \equiv 22 \pmod{79}$, y $22 \cdot (15, 48) = (330, 1056) = (4 \cdot 79 + 14,\; 13 \cdot 79 + 29) \equiv (14, 29) \pmod{79}$, certificando $h_r = (15, 48)$.
+\end{enumerate}
+
+Comprobamos que las tres fases pertenecen al subgrupo unitario $U_1(\mathbb{F}_{79^2})$ de orden $79 + 1 = 80$:
+\begin{align*}
+N(h_5) &= 25^2 + 18^2 = 625 + 324 = 949 = 12 \cdot 79 + 1 \equiv 1 \pmod{79},\\
+N(h_{17}) &= 35^2 + 44^2 = 1225 + 1936 = 3161 = 40 \cdot 79 + 1 \equiv 1 \pmod{79},\\
+N(h_r) &= 15^2 + 48^2 = 225 + 2304 = 2529 = 32 \cdot 79 + 1 \equiv 1 \pmod{79}.
+\end{align*}
+La tabla exacta de potencias hasta el semiper\'iodo $-1 = (78, 0)$ es:
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|c|c|c|c|c|c|c|}
+\hline
+Exponente $e$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ \\
+\hline
+$h_5^e \pmod{79}$ & $(1, 0)$ & $(25, 18)$ & $(64, 31)$ & $(15, 31)$ & $(54, 18)$ & $(78, 0) = -1$ \\
+$h_{17}^e \pmod{79}$ & $(1, 0)$ & $(35, 44)$ & $(0, 78) = -i$ & $(44, 44)$ & $(78, 0) = -1$ & $(44, 35)$ \\
+$h_r^e \pmod{79}$ & $(1, 0)$ & $(15, 48)$ & $(54, 18)$ & $(25, 18)$ & $(64, 48)$ & $(78, 0) = -1$ \\
+\hline
+\end{tabular}
+\end{center}
+De esta tabla se leen de inmediato tres identidades fundamentales:
+\[
+h_5^5 = h_{17}^4 = h_r^5 = -1,\qquad h_{17}^2 = (0, 78) = -i,\qquad h_r = (15, 48) = -(64, 31) = -h_5^2 = h_5^7.
+\]
+En particular, los \'ordenes multiplicativos exactos son $\operatorname{ord}(h_5) = 10$, $\operatorname{ord}(h_{17}) = 8$ y $\operatorname{ord}(h_r) = 10$.
+
+\section*{Paso 2. Colapso geom\'etrico en $(a, b) = (2, 2)$ por $h_{17}^2 = -i$ y $h_r = -h_5^2$}
+
+Dado cualquier $z = (x, y) \in (\mathbb{Z}/79\mathbb{Z})[i]$, el producto por $h_{17}^2 = (0, -1)$ cumple
+\[
+(0, -1) \cdot (x, y) = (0 \cdot x - (-1)\cdot y,\; 0 \cdot y + (-1)\cdot x) = (y, -x),
+\]
+luego $\operatorname{Im}((-i) \cdot z) = -\operatorname{Re}(z)$. Adem\'as $\overline{h_{17}^2} = (0, 1) = +i = -h_{17}^2$.
+
+Calculamos expl\'icitamente los cuatro productos $z_{e, f} = h_5^2 \cdot \operatorname{orient}(h_{17}^2, e) \cdot \operatorname{orient}(h_r, f)$ que definen $\texttt{copVals}(2, 2)$:
+\begin{enumerate}
+\item $(e, f) = (\texttt{false}, \texttt{false})$: $h_5^2 \cdot (-i) \cdot h_r = (64, 31) \cdot (0, 78) \cdot (15, 48) = (31, 15) \cdot (15, 48) = (61, 54) \pmod{79}$, generando el par $\{54, -54\} = \{25, 54\}$.
+\item $(e, f) = (\texttt{false}, \texttt{true})$: como $h_r = -h_5^2$ y $N(h_5) = 1$, se tiene $\overline{h_r} = -h_5^{-2}$, luego $h_5^2 \cdot (-i) \cdot (-h_5^{-2}) = +i = (0, 1) \pmod{79}$, generando el par $\{1, 78\}$.
+\item $(e, f) = (\texttt{true}, \texttt{false})$: cambiar $e$ multiplica por $-1$, dando $-(61, 54) = (18, 25) \pmod{79}$, que genera el mismo par $\{25, 54\}$.
+\item $(e, f) = (\texttt{true}, \texttt{true})$: cambiar $e$ multiplica por $-1$, dando $-(0, 1) = (0, 78) \pmod{79}$, que genera el mismo par $\{1, 78\}$.
+\end{enumerate}
+Por lo tanto, los cuatro pares de $\texttt{copVals}(2, 2)$ colapsan a solo dos pares distintos:
+\[
+v_c^{(0)} = v_c^{(2)} = \{25, 54\},\qquad v_c^{(1)} = v_c^{(3)} = \{1, 78\}.
+\]
+An\'alogamente, para $s_2 = \texttt{tabVals}(2, 2, 0)$ (con $c = 0$, luego $h_r^0 = (1, 0)$), se eval\'uan las partes imaginarias de $\operatorname{orient}(h_5^2, e) \cdot \operatorname{orient}(h_{17}^2, f)$: como $\operatorname{Re}(h_5^2) = \operatorname{Re}(\overline{h_5^2}) = 64$, se obtiene exactamente
+\[
+s_2 = \{\pm 64\} = \{15, 64\} \subset \mathbb{Z}/79\mathbb{Z}.
+\]
+
+\section*{Paso 3. Demostraci\'on de la doble simetr\'ia de reflexi\'on y reducci\'on a $9$ casos}
+
+Como $N(h_5) = 1$, el inverso multiplicativo de $h_5$ coincide con su conjugado: $h_5^{-1} = \overline{h_5}$. Combinando esto con $h_5^5 = -1$, para todo $r \in \{0, 1, 2, 3, 4\}$ se tiene
+\[
+h_5^{5 - r} = h_5^5 \cdot h_5^{-r} = -\overline{h_5^r}.
+\]
+An\'alogamente, de $N(h_{17}) = 1$ y $h_{17}^4 = -1$ se sigue $h_{17}^{4 - r} = -\overline{h_{17}^r}$ para todo $r \in \{0, 1, 2, 3\}$. Puesto que $\texttt{tabVals}$ recorre todas las orientaciones $(e, f, g) \in \{\texttt{false}, \texttt{true}\}^3$ y la operaci\'on $z \mapsto -z$ permuta las partes imaginarias sin alterar el conjunto resultante (ya que conjugar las tres componentes a la vez negatiza la parte imaginaria), deducimos:
+\begin{itemize}
+\item En $s_0(k) = \texttt{tabVals}(h_5, h_{17}, h_r, (2 + 5 - k) \bmod 5,\, 2,\, 1)$: los exponentes $a_0 = 2$ y $a_4 = 3 = 5 - 2$ producen el mismo conjunto $s_0(0) = s_0(4)$; y los exponentes $a_1 = 1$ y $a_3 = 4 = 5 - 1$ producen $s_0(1) = s_0(3)$.
+\item En $s_1(l) = \texttt{tabVals}(h_5, h_{17}, h_r, 2,\, (2 + 4 - l) \bmod 4,\, 1)$: los exponentes $b_1 = 1$ y $b_3 = 3 = 4 - 1$ producen el mismo conjunto $s_1(1) = s_1(3)$.
+\end{itemize}
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{|c|c|l||c|c|l|}
+\hline
+$k$ & $a_k$ & Conjunto exacto $s_0(k) \subset \mathbb{Z}/79\mathbb{Z}$ & $l$ & $b_l$ & Conjunto exacto $s_1(l) \subset \mathbb{Z}/79\mathbb{Z}$ \\
+\hline
+$0$ & $2$ & $\{1, 25, 54, 78\}$ & $0$ & $2$ & $\{1, 25, 54, 78\}$ \\
+$1$ & $1$ & $\{15, 25, 54, 64\}$ & $1$ & $1$ & $\{4, 8, 35, 44, 71, 75\}$ \\
+$2$ & $0$ & $\{15, 64\}$ & $2$ & $0$ & $\{0, 18, 61\}$ \\
+$3$ & $4$ & $\{15, 25, 54, 64\}$ ($= s_0(1)$) & $3$ & $3$ & $\{4, 8, 35, 44, 71, 75\}$ ($= s_1(1)$) \\
+$4$ & $3$ & $\{1, 25, 54, 78\}$ ($= s_0(0)$) & & & \\
+\hline
+\end{tabular}
+\end{center}
+De este modo, las $20$ subclases $(k, l) \in \mathrm{Fin}\,5 \times \mathrm{Fin}\,4$ se comprimen algebraicamente a solo $3 \times 3 = 9$ configuraciones independientes, correspondientes a $k \in \{0, 1, 2\}$ y $l \in \{0, 1, 2\}$.
+
+\section*{Paso 4. Escrutinio completo de las $20$ subclases en $48$ y $96$ patrones}
+
+Para cada subclase $(k, l) \in \mathrm{Fin}\,5 \times \mathrm{Fin}\,4$, la congruencia $5 \equiv 5 \pmod 8$ exige que la etiqueta $4$ (correspondiente a $s_0$) ocupe una posici\'on fundamental ($m$ o $n$), dando $4 \times 12 = 48$ patrones $(i, j, u, v)$ en \texttt{c1Pats}. En cada patr\'on se comprueba si existen $x \in V_i$ y $y \in V_j$ tales que $(y - x) \bmod 79 \in V_u$ y $(y + x) \bmod 79 \in V_v$.
+
+La siguiente matriz resume la evaluaci\'on exacta de las $20$ subclases (las $9$ independientes y sus $11$ equivalentes por reflexi\'on), tanto bajo los $48$ patrones admisibles (\texttt{c1Pats}) como bajo las $96$ permutaciones totales (\texttt{c1PatsAll96}, permitiendo tambi\'en $s_0 \in \{d_-, d_+\}$):
+
+\begin{center}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{|c|c|c|c|c|}
+\hline
+$k \backslash l$ & $l = 0$ ($b_l = 2$) & $l = 1$ ($b_l = 1$) & $l = 2$ ($b_l = 0$) & $l = 3$ ($b_l = 3$, $= l=1$) \\
+\hline
+$k = 0$ ($a_k = 2$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) \\
+$k = 1$ ($a_k = 1$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) \\
+$k = 2$ ($a_k = 0$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) \\
+$k = 3$ ($= k=1$)   & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) \\
+$k = 4$ ($= k=0$)   & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) & $0 / 48$ ($0 / 96$) \\
+\hline
+\end{tabular}
+\end{center}
+Como $\texttt{allowedC1Mod79}(2, 2, k, l) = \texttt{false}$ para todo $(k, l)$ (ya que requiere $b = 0$), esto demuestra $\texttt{c1Mod79Cell 2 2} = \texttt{true}$ (\textbf{Teorema \#345}) y su refuerzo a $96$ patrones (\texttt{cierre\_fuerte\_96\_patrones\_345}).
+
+\section*{Paso 5. Demostraci\'on inductiva de la extensi\'on a la red infinita bidimensional $(5p + 2,\, 4q + 2)$}
+
+En $(\mathbb{Z}/79\mathbb{Z})[i]$, la multiplicaci\'on \texttt{gm} es asociativa con neutro $(1, 0)$, por lo que la potencia recursiva satisface la ley exponencial $\texttt{gp}(z, m + n) = \texttt{gm}(\texttt{gp}(z, m), \texttt{gp}(z, n))$ para todos $m, n \in \mathbb{N}$. Probamos por inducci\'on sobre $p, q \in \mathbb{N}$:
+\begin{itemize}
+\item \textbf{Base ($p = 0$):} $h_5^{0} = (1, 0)$. \textbf{Paso inductivo:} $h_5^{5(p+1)} = h_5^{5p} \cdot h_5^5 = h_5^{5p} \cdot (-1, 0)$, alternando $(1, 0)$ si $p$ es par y $(-1, 0)$ si $p$ es impar. Multiplicando por $h_5^2$ resulta
+\[
+h_5^{5p + 2} = \begin{cases} h_5^2 & \text{si } p \equiv 0 \pmod 2,\\ (-1, 0) \cdot h_5^2 = h_5^7 & \text{si } p \equiv 1 \pmod 2. \end{cases}
+\]
+\item \textbf{Base ($q = 0$):} $h_{17}^{0} = (1, 0)$. \textbf{Paso inductivo:} $h_{17}^{4(q+1)} = h_{17}^{4q} \cdot h_{17}^4 = h_{17}^{4q} \cdot (-1, 0)$, alternando $(1, 0)$ y $(-1, 0)$. Multiplicando por $h_{17}^2$ resulta
+\[
+h_{17}^{4q + 2} = \begin{cases} h_{17}^2 & \text{si } q \equiv 0 \pmod 2,\\ (-1, 0) \cdot h_{17}^2 = h_{17}^6 & \text{si } q \equiv 1 \pmod 2. \end{cases}
+\]
+\end{itemize}
+Adem\'as, $(5p + 2) \bmod 5 = 2 = 7 \bmod 5$ y $(4q + 2) \bmod 4 = 2 = 6 \bmod 4$. Por consiguiente, para \textbf{cualesquiera} $p, q, k, l \in \mathbb{N}$, la funci\'on $\texttt{c1HitMod79Exact}(5p + 2,\, 4q + 2,\, k,\, l)$ se reduce exactamente a uno de los cuatro bloques finitos:
+\[
+\texttt{c1HitMod79Exact}(a_0, b_0, k \bmod 5, l \bmod 4),\qquad (a_0, b_0) \in \{(2, 2),\, (2, 6),\, (7, 2),\, (7, 6)\},
+\]
+donde $(k \bmod 5, l \bmod 4) \in \mathrm{Fin}\,5 \times \mathrm{Fin}\,4$. Al verificarse formalmente que los cuatro bloques finitos son id\'enticamente \texttt{false} (\texttt{exact\_22}, \texttt{exact\_26}, \texttt{exact\_72}, \texttt{exact\_76}), queda demostrado de forma incondicional:
+\[
+\forall p, q, k, l \in \mathbb{N},\qquad \texttt{c1HitMod79Exact}(5p + 2,\, 4q + 2,\, k,\, l) = \texttt{false}.
+\]
+
+\section*{Paso 6. Contraejemplos exactos de necesidad}
+
+\begin{enumerate}
+\item \textbf{Insuficiencia del m\'odulo $s = 7$ para cerrar la celda $(2, 2)$:} En $(\mathbb{Z}/7\mathbb{Z})[i]$, las fases normalizadas son $h_5^{(7)} = (0, 1)$, $h_{17}^{(7)} = (0, 6)$ y $h_r^{(7)} = (6, 0)$, con per\'iodos $(A, B) = (2, 2)$. La celda $(a, b) = (2, 2)$ se proyecta a $(2 \bmod 2, 2 \bmod 2) = (0, 0)$. En $(0, 0, 0, 0)$ se tiene $h_5^0 = (1, 0)$, $h_{17}^0 = (1, 0)$ y $h_r = (6, 0)$, cuya parte imaginaria es $0$, produciendo $v_c = s_0 = s_1 = s_2 = \{0\}$. Tomando $x = 0, y = 0$ se satisfacen $y - x = 0 \in d_-$ y $y + x = 0 \in d_+$, por lo que $\texttt{c1HitFast} = \texttt{true}$ en $\mathbb{Z}/7\mathbb{Z}$.
+\item \textbf{Necesidad de $b \not\equiv 0 \pmod 4$ en $s = 79$:} En $(\mathbb{Z}/79\mathbb{Z})[i]$, si se sustituye la celda $(2, 2)$ por $(a, b) = (0, 0)$ (con $b \equiv 0 \pmod 4$), se obtiene $\texttt{c1HitFast}(h_5, h_{17}, h_r, 5, 4, 0, 0, 0, 0) = \texttt{true}$, confirmando que la clase $b \equiv 0 \pmod 4$ no se cierra m\'odulo $79$ (pertenece a las $7$ cu\'adruplas supervivientes con $b = l = 0$).
+\end{enumerate}
+
+\section*{Paso 7. Correspondencia formal en Lean~4.36.0 y alcance honesto}
+
+Todo lo demostrado en los Pasos~1--6 est\'a verificado formalmente en serie (\texttt{LEAN\_NUM\_THREADS=1}, \texttt{lean -j 1}) en Lean~4.36.0 + Mathlib con \texttt{EXIT\_CODE\_PURO = 0}, \texttt{EXIT\_CODE\_VERIFICADO = 0}, \texttt{0} errores, \texttt{0} advertencias, \texttt{0 sorry}, \texttt{0 sorryAx}, sin \texttt{native\_decide} y \texttt{LEAN\_ACTIVOS = 0}:
+\begin{itemize}
+\item \texttt{Teorema345CierreC1\allowbreak Familia66161.lean}: extracto puro del Teorema \#345 (\texttt{c1\_79\_22}), dependiente \'unicamente de \texttt{[propext, Quot.sound]}.
+\item \texttt{Teorema345CierreC1\allowbreak Familia66161Verificado.lean}: certifica \texttt{normalizacion\_fases\_66161\_mod79\_345}, \texttt{colapso\_y\_simetrias\_celda22\_345}, \texttt{red\_infinita\_celda22\_345}, \texttt{cierre\_fuerte\_96\_patrones\_345}, \texttt{necesidad\_hipotesis\_345} y \texttt{teorema\_maestro\_345\_c1\_79\_22}, todas exclusivamente sobre los axiomas est\'andar constructivos \texttt{[propext, Quot.sound]}.
+\end{itemize}
+Se reitera que este cierre cubre incondicionalmente la red infinita bidimensional $(a, b) = (5p + 2,\, 4q + 2)$ de $L = 5^a \cdot 17^b \cdot 66161$ en r\'egimen $c = 1$, sin resolver por s\'i solo las celdas con $b \equiv 0 \pmod 4$, los reg\'imenes $c \ge 2$, el cierre global de $N_3$ ni el problema $9/9$ con $\omega(E) \ge 4$.
+
+\end{document}
